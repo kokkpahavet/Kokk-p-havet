@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kokk på havet – AI-drevet oppskriftsgenerator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1a10;
+  --bg2:#142018;
+  --gold:#d4a843;
+  --gold2:#e8c76a;
+  --green:#7a9e72;
+  --text:#ede6d6;
+  --muted:#8a9e82;
+  --border:rgba(212,168,67,0.18);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;background:rgba(13,26,16,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);letter-spacing:1px}
+.nav-cta{background:var(--gold);color:#111;border:none;padding:10px 24px;border-radius:24px;font-family:'Lato',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:all 0.2s;text-decoration:none}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(212,168,67,0.07) 0%,transparent 70%)}
+.hero-badge{display:inline-block;background:rgba(212,168,67,0.12);border:1px solid rgba(212,168,67,0.3);color:var(--gold);padding:7px 20px;border-radius:20px;font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:28px;animation:fadeUp 0.6s ease both}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(42px,8vw,88px);font-weight:400;line-height:1.1;color:var(--text);margin-bottom:10px;animation:fadeUp 0.6s 0.1s ease both}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:clamp(16px,2.5vw,22px);color:var(--muted);max-width:560px;line-height:1.7;margin-bottom:44px;font-weight:300;animation:fadeUp 0.6s 0.2s ease both}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.6s 0.3s ease both}
+.btn-primary{background:var(--gold);color:#111;border:none;padding:16px 36px;border-radius:32px;font-family:'Lato',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:all 0.2s;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,168,67,0.25)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border);padding:16px 36px;border-radius:32px;font-family:'Lato',sans-serif;font-size:16px;cursor:pointer;letter-spacing:0.5px;transition:all 0.2s;text-decoration:none;display:inline-block}
+.btn-secondary:hover{background:rgba(255,255,255,0.05);border-color:rgba(212,168,67,0.4)}
+.hero-price{margin-top:28px;font-size:14px;color:var(--muted);animation:fadeUp 0.6s 0.4s ease both}
+.hero-price strong{color:var(--gold)}
+
+/* WAVE */
+.wave-section{background:var(--bg2);padding:6px 0 0}
+.wave-section svg{display:block;width:100%}
+
+/* HOW */
+.how{background:var(--bg2);padding:80px 24px}
+.section-label{text-align:center;font-size:11px;letter-spacing:4px;color:var(--green);text-transform:uppercase;margin-bottom:14px}
+.section-title{text-align:center;font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,46px);font-weight:400;color:var(--text);margin-bottom:60px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px;max-width:900px;margin:0 auto}
+.step{text-align:center;padding:0 16px}
+.step-num{width:52px;height:52px;border-radius:50%;background:rgba(212,168,67,0.12);border:1px solid rgba(212,168,67,0.3);color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;margin:0 auto 20px}
+.step h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;color:var(--text);margin-bottom:10px}
+.step p{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* FEATURES */
+.features{background:var(--bg);padding:80px 24px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:900px;margin:0 auto}
+.feat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:28px 24px;transition:all 0.25s}
+.feat:hover{background:rgba(212,168,67,0.06);border-color:rgba(212,168,67,0.3);transform:translateY(-3px)}
+.feat-icon{font-size:28px;margin-bottom:14px}
+.feat h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;color:var(--gold);margin-bottom:8px}
+.feat p{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* PRICING */
+.pricing{background:var(--bg2);padding:80px 24px}
+.price-cards{display:flex;gap:20px;max-width:700px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.price-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:20px;padding:36px 28px;flex:1;min-width:240px;position:relative}
+.price-card.featured{border-color:var(--gold);background:rgba(212,168,67,0.05)}
+.price-card.featured::before{content:'MEST POPULÆR';position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-size:10px;font-weight:700;letter-spacing:2px;padding:4px 16px;border-radius:12px;white-space:nowrap}
+.plan-name{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+.plan-price{font-family:'Playfair Display',serif;font-size:48px;font-weight:400;color:var(--gold);line-height:1}
+.plan-price span{font-size:16px;color:var(--muted);font-family:'Lato',sans-serif}
+.plan-list{list-style:none;margin:24px 0 28px;display:grid;gap:10px}
+.plan-list li{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.plan-list li::before{content:'✓';color:var(--green);flex-shrink:0;font-weight:700}
+.plan-list li.no{color:rgba(138,158,130,0.4)}
+.plan-list li.no::before{content:'✕';color:rgba(138,158,130,0.3)}
+.plan-btn{width:100%;padding:14px;border-radius:32px;font-family:'Lato',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;border:1px solid var(--gold)}
+.plan-btn.outlined{background:transparent;color:var(--gold)}
+.plan-btn.outlined:hover{background:rgba(212,168,67,0.1)}
+.plan-btn.solid{background:var(--gold);color:#111;border-color:var(--gold)}
+.plan-btn.solid:hover{background:var(--gold2)}
+
+/* TESTIMONIALS */
+.testimonials{background:var(--bg);padding:80px 24px}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:900px;margin:0 auto}
+.testi{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:24px}
+.testi-text{font-size:15px;color:var(--text);line-height:1.7;font-style:italic;margin-bottom:18px}
+.testi-author{font-size:13px;color:var(--muted)}
+.testi-author strong{color:var(--gold);display:block;font-style:normal}
+.stars{color:var(--gold);font-size:14px;margin-bottom:12px;letter-spacing:2px}
+
+/* FAQ */
+.faq{background:var(--bg2);padding:80px 24px}
+.faq-list{max-width:680px;margin:0 auto;display:grid;gap:12px}
+.faq-item{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.faq-q{padding:20px 24px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--text);transition:background 0.2s;user-select:none}
+.faq-q:hover{background:rgba(255,255,255,0.03)}
+.faq-q .arr{color:var(--gold);font-size:18px;transition:transform 0.2s;flex-shrink:0}
+.faq-a{padding:0 24px 20px;font-size:14px;color:var(--muted);line-height:1.8;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .arr{transform:rotate(180deg)}
+
+/* CTA BOTTOM */
+.cta-bottom{background:var(--bg);padding:100px 24px;text-align:center;position:relative;overflow:hidden}
+.cta-bottom::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(212,168,67,0.07),transparent 70%)}
+.cta-bottom h2{font-family:'Playfair Display',serif;font-size:clamp(32px,6vw,60px);font-weight:400;color:var(--text);margin-bottom:16px;position:relative}
+.cta-bottom h2 em{color:var(--gold);font-style:italic}
+.cta-bottom p{color:var(--muted);font-size:18px;margin-bottom:40px;position:relative}
+.cta-bottom .btn-primary{position:relative}
+
+/* FOOTER */
+footer{background:rgba(0,0,0,0.4);border-top:1px solid var(--border);padding:32px 24px;text-align:center}
+footer p{color:var(--muted);font-size:13px;line-height:1.8}
+footer a{color:var(--gold);text-decoration:none}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  nav{padding:16px 20px}
+  .nav-cta{padding:8px 18px;font-size:13px}
+  .hero{padding:100px 20px 60px}
+  .how,.features,.pricing,.testimonials,.faq,.cta-bottom{padding:60px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⚓ Kokk på havet</div>
+  <a href="#pricing" class="nav-cta">Start gratis</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🤖 Drevet av kunstig intelligens</div>
+  <h1>Din personlige<br><em>digitale kokk</em></h1>
+  <p class="hero-sub">Skriv inn et protein — få en fullstendig oppskrift på sekunder. Tilpasset ditt kjøkken, din diett, din smak.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-primary">Prøv gratis i dag</a>
+    <a href="#how" class="btn-secondary">Se hvordan det fungerer</a>
+  </div>
+  <p class="hero-price">Deretter bare <strong>49 kr/mnd</strong> · Avslutt når som helst</p>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <p class="section-label">Slik fungerer det</p>
+  <h2 class="section-title">Fra idé til middag<br>på tre enkle steg</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Velg protein</h3>
+      <p>Skriv inn hva du har i kjøleskapet — laks, kylling, tofu, reinsdyr. Alt fungerer.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Tilpass oppskriften</h3>
+      <p>Velg kjøkkentype og kostholdsfilter. Norsk, asiatisk, glutenfri, vegansk — du bestemmer.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Kok og nyt</h3>
+      <p>Få en fullstendig oppskrift med ingredienser, fremgangsmåte og kokkens beste tips.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <p class="section-label">Funksjoner</p>
+  <h2 class="section-title">Alt du trenger<br>på ett sted</h2>
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-icon">🤖</div>
+      <h3>AI-genererte oppskrifter</h3>
+      <p>Unike, kreative oppskrifter generert av avansert kunstig intelligens. Aldri den samme retten to ganger.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🌍</div>
+      <h3>6 kjøkkentyper</h3>
+      <p>Norsk, asiatisk, italiensk, meksikansk, fransk og midtøsten — reise verden rundt fra ditt eget kjøkken.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🥦</div>
+      <h3>Kostholdsfilter</h3>
+      <p>Glutenfri, laktosefri, vegetarisk, vegansk, lavkarbo og nøttefri. Maten tilpasses deg.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">❤️</div>
+      <h3>Lagre favoritter</h3>
+      <p>Lagre oppskriftene du elsker og finn dem igjen når som helst. Din personlige kokebok.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">⚠️</div>
+      <h3>Allergenoversikt</h3>
+      <p>Hver oppskrift viser tydelig hvilke allergener den inneholder. Trygt for hele familien.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">⚡</div>
+      <h3>Lynrask</h3>
+      <p>Full oppskrift på under 10 sekunder. Ingen ventetid, ingen frustrasjon — bare mat.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <p class="section-label">Priser</p>
+  <h2 class="section-title">Enkle priser,<br>ingen overraskelser</h2>
+  <div class="price-cards">
+    <div class="price-card">
+      <p class="plan-name">Gratis</p>
+      <div class="plan-price">0 <span>kr/mnd</span></div>
+      <ul class="plan-list">
+        <li>3 oppskrifter per dag</li>
+        <li>Alle kjøkkentyper</li>
+        <li>Kostholdsfilter</li>
+        <li class="no">Lagre favoritter</li>
+        <li class="no">Ubegrenset generering</li>
+      </ul>
+      <button class="plan-btn outlined">Kom i gang gratis</button>
+    </div>
+    <div class="price-card featured">
+      <p class="plan-name">Pro</p>
+      <div class="plan-price">49 <span>kr/mnd</span></div>
+      <ul class="plan-list">
+        <li>Ubegrenset oppskrifter</li>
+        <li>Alle kjøkkentyper</li>
+        <li>Alle kostholdsfilter</li>
+        <li>Lagre favoritter</li>
+        <li>Allergenoversikt</li>
+      </ul>
+      <button class="plan-btn solid">Start Pro nå</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label">Hva folk sier</p>
+  <h2 class="section-title">Elsket av matglade<br>nordmenn</h2>
+  <div class="testi-grid">
+    <div class="testi">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Endelig en app som faktisk fungerer! Jeg bruker den hver kveld for å finne på noe nytt med det jeg har i kjøleskapet."</p>
+      <div class="testi-author"><strong>Ingrid H.</strong>Oslo</div>
+    </div>
+    <div class="testi">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Fantastisk for oss som er glutenintolerante. Filteret funker perfekt og oppskriftene er skikkelig gode."</p>
+      <div class="testi-author"><strong>Lars M.</strong>Bergen</div>
+    </div>
+    <div class="testi">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Barna mine er kresne, men med asiatisk-filteret fant jeg endelig retter de faktisk spiser. Anbefales på det sterkeste!"</p>
+      <div class="testi-author"><strong>Kari T.</strong>Trondheim</div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <p class="section-label">Vanlige spørsmål</p>
+  <h2 class="section-title">Har du spørsmål?</h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q">Hva skjer etter gratisperioden? <span class="arr">↓</span></div>
+      <div class="faq-a">Du kan fortsette å bruke gratisnivået med 3 oppskrifter per dag, eller oppgradere til Pro for 49 kr/mnd for ubegrenset tilgang.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Kan jeg avslutte abonnementet? <span class="arr">↓</span></div>
+      <div class="faq-a">Ja, du kan avslutte når som helst uten bindingstid. Abonnementet løper til slutten av betalingsperioden.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Hvilke betalingsmetoder aksepteres? <span class="arr">↓</span></div>
+      <div class="faq-a">Vi aksepterer alle vanlige kredittkort og debetkort via Stripe. Betalingen er sikker og kryptert.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Er oppskriftene faktisk gode? <span class="arr">↓</span></div>
+      <div class="faq-a">Absolutt! Oppskriftene er generert av avansert AI og gjennomgått for å sikre at de er realistiske, smakfulle og enkle å følge.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Fungerer appen på mobil? <span class="arr">↓</span></div>
+      <div class="faq-a">Ja, appen er fullt responsiv og fungerer like bra på mobil, nettbrett og PC.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="cta-bottom">
+  <h2>Klar til å lage<br><em>fantastisk mat?</em></h2>
+  <p>Bli med tusenvis av matglade nordmenn. Start gratis i dag.</p>
+  <a href="#pricing" class="btn-primary" style="font-size:17px;padding:18px 44px">Start gratis nå →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>⚓ <strong style="color:var(--gold)">Kokk på havet</strong> · Din AI-kokk på nett</p>
+  <p style="margin-top:8px"><a href="#">Personvern</a> · <a href="#">Vilkår</a> · <a href="#">Kontakt</a></p>
+  <p style="margin-top:12px;font-size:12px">© 2025 Kokk på havet. Alle rettigheter forbeholdt.</p>
+</footer>
+
+<script>
+document.querySelectorAll('.faq-item').forEach(item=>{
+  item.querySelector('.faq-q').addEventListener('click',()=>{
+    const isOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!isOpen)item.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>
